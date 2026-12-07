@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
 <meta name="apple-mobile-web-app-title" content="健身方案">
-<meta name="format-detection" content="telephone=no">
+<meta name="description" content="五套公开健身体系（谭成义 / 王宁 / 鹿晨辉 / 陈康 / 李维刚）+ 营养与一周训练表，可打印、可离线。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="健身方案生成器 V4 · 五体系（谭成义/王宁/鹿晨辉/陈康/李维刚）">
+<meta property="og:description" content="选体系、填身体数据，直接出营养目标、一周训练、动作要点与九周递进；有冲突会先让你拍板。">
+<meta name="twitter:card" content="summary">
 <title>健身方案生成器 V4 · 五体系（谭成义/王宁/鹿晨辉/陈康/李维刚）</title>
 <style id="printcss">
   *{box-sizing:border-box}
@@ -92,7 +94,7 @@
   .top h1{font-size:19px;line-height:1.3}
   .top .sub{font-size:12.5px}
   .app{display:block!important}
-  form.card{position:static;margin-bottom:12px}
+  form.card{position:static;margin-bottom:12px;padding-bottom:74px}
   input[type=text],input[type=number],select,textarea{font-size:16px;padding:12px 12px;min-height:46px}
   button{min-height:46px}
   .btns button.primary{min-height:50px;font-size:16px}
@@ -109,7 +111,7 @@
   body.tab-plan{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   /* 方案页：页脚免责声明不跟翻页条打架 */
   body.tab-plan .disc{display:none}
-  #planBody{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:340px;align-items:stretch}
+  #planBody{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:min(340px,62dvh);align-items:stretch}
   #planBody > *{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
   /* 浮动的「生成方案」按钮：表单页抬高到标签栏之上，方案页隐藏 */
   body:not(.tab-plan) #btnGen{bottom:74px!important}
@@ -117,7 +119,7 @@
   body:not(.tab-plan) .pager{display:none!important}
   /* 翻页条 */
   .pager{display:flex;position:fixed;left:0;right:0;bottom:66px;z-index:59;align-items:center;justify-content:center;gap:10px;padding:0 10px}
-  .pager button{width:40px;height:40px;min-height:0;border-radius:50%;border:1px solid #e2e8f0;background:#fff;font-size:17px;box-shadow:0 4px 12px rgba(15,23,42,.08)}
+  .pager button{width:44px;height:44px;min-height:0;border-radius:50%;border:1px solid #e2e8f0;background:#fff;font-size:17px;box-shadow:0 4px 12px rgba(15,23,42,.08)}
   .pager button:disabled{opacity:.35;box-shadow:none}
   .pager .pill{background:#0f172a;color:#fff;border-radius:999px;font-size:12.5px;padding:7px 13px;letter-spacing:.5px}
   .jump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:40;
@@ -145,6 +147,24 @@
   #planBody > *{margin-bottom:12px!important}
   .mnav,.pager{display:none!important}
   .jump{display:flex!important;position:sticky;top:0;background:#f6f7fb;z-index:5;padding:0 0 6px}
+}
+
+/* 减少动效偏好：关掉平滑滚动，避免横滑发飘 */
+@media (prefers-reduced-motion: reduce){
+  #planBody{scroll-behavior:auto!important}
+  .pager button,.mnav button{transition:none!important}
+}
+/* 打印 / 存 PDF：手机分页布局必须还原成正常文档流，否则只印第一屏 */
+@media print{
+  .mnav,.pager,.jump{display:none!important}
+  body.tab-plan{padding-bottom:0!important}
+  #planBody{display:block!important;height:auto!important;max-height:none!important;
+    overflow:visible!important;padding:0!important}
+  #planBody > *{max-height:none!important;overflow:visible!important;margin:0 0 10px!important;
+    box-shadow:none!important;break-inside:avoid;page-break-inside:avoid}
+  body.tab-plan .disc{display:block!important}
+  form.card{display:none!important}
+  #btnGen{display:none!important}
 }
   .hidden{display:none!important}
   .rec{font-size:13px}
@@ -233,7 +253,7 @@ td.c-act{min-width:190px}
   window.exThumb = function (name) {
     var s = window.EXMAP[name]; if (!s) return '';
     var e = window.EX[s]; if (!e || !e.img) return '';
-    return '<img class="th" data-k="' + s + '" src="' + e.img + '" alt="' + name + '" loading="lazy">';
+    return '<img class="th" data-k="' + s + '" src="' + e.img + '" alt="' + name + '" loading="lazy" decoding="async">';
   };
   function modalEl() { return document.getElementById('exModal'); }
   function show(k) {
@@ -421,7 +441,7 @@ td.c-act{min-width:190px}
       <div id="planOut" class="hidden"></div>
       <div class="pager no-print hidden" id="pager">
         <button type="button" id="pgPrev" aria-label="上一页">‹</button>
-        <span class="pill" id="pgNow">1 / 1</span>
+        <span class="pill" id="pgNow" role="status" aria-live="polite">1 / 1</span>
         <button type="button" id="pgNext" aria-label="下一页">›</button>
       </div>
     </div>
@@ -1553,7 +1573,7 @@ td.c-act{min-width:190px}
       opts: [
         { t: '把天数改成 3 天', set: { days: '3' } },
         { t: '多出的天数只做低强度有氧', set: {}, dec: true, hint: '第 4/5 天：30 分钟快走或单车，不加主项' },
-        { t: '原样', set: {}, dec: true, hint: '多出的天数按空杆技术复习处理' }
+        { t: '原样输出（多出的天数当空杆复习）', set: {}, dec: true, hint: '多出的天数按空杆技术复习处理' }
       ]
     });
 
@@ -1887,6 +1907,8 @@ td.c-act{min-width:190px}
 
   /* ---------------- 按钮 ---------------- */
   /* ---------------- 手机：标签 + 结果横滑翻页（无依赖） ---------------- */
+  var PG = { i: 0 };   /* 当前页号，重排后用来复位 */
+
   function isMobile() { return window.matchMedia('(max-width:899px)').matches; }
 
   function planPages() {
@@ -1907,6 +1929,7 @@ td.c-act{min-width:190px}
     if (!b || !els.length || !$('pgNow')) return;
     var i = Math.round(b.scrollLeft / Math.max(1, b.clientWidth));
     i = Math.max(0, Math.min(els.length - 1, i));
+    PG.i = i;
     $('pgNow').textContent = (i + 1) + ' / ' + els.length;
     $('pgPrev').disabled = i === 0;
     $('pgNext').disabled = i === els.length - 1;
@@ -1933,10 +1956,21 @@ td.c-act{min-width:190px}
     syncPager();
   }
 
+  function restorePage() {
+    /* 重排/拍板后回到原来那一页，掉了就夹到有效范围 */
+    var b = $('planBody'), els = planPages();
+    if (!b || !els.length) return;
+    var i = Math.max(0, Math.min(els.length - 1, PG.i || 0));
+    b.scrollTo({ left: i * b.clientWidth, behavior: 'auto' });
+    syncPager();
+  }
+
   function setTab(t) {
     document.body.classList.toggle('tab-plan', t === 'plan');
     Array.prototype.forEach.call(document.querySelectorAll('#mnav button'), function (b) {
-      b.classList.toggle('on', b.getAttribute('data-tab') === t);
+      var on = b.getAttribute('data-tab') === t;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     if (t === 'plan') { syncPager(); }
   }
@@ -1975,7 +2009,7 @@ td.c-act{min-width:190px}
     p.conf = lastAll.filter(function (c) { return DEC[c.id] == null; });
     current = p;
     render(p);
-    if (isMobile()) { setTab('plan'); }
+    if (isMobile()) { setTab('plan'); restorePage(); }
     try { localStorage.setItem(KEY_LAST, JSON.stringify(raw)); } catch (e) {}
     $('planOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -1992,6 +2026,7 @@ td.c-act{min-width:190px}
     gen();
   });
   wireMobile();
+  if (window.FP) { window.FP.conflictsOf = conflictsOf; }
   $('btnReset').addEventListener('click', function () {
     document.getElementById('form').reset();
     $('err').textContent = '';
