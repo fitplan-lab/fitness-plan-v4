@@ -106,8 +106,10 @@
   #planBody > .card{padding:14px 14px 16px}
   /* 每页高度锁定一屏，页内上下滑、页间左右滑 */
   body.tab-plan .top{display:none}
-  body.tab-plan{padding-bottom:100px}
-  #planBody{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:340px;align-items:flex-start}
+  body.tab-plan{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  /* 方案页：页脚免责声明不跟翻页条打架 */
+  body.tab-plan .disc{display:none}
+  #planBody{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:340px;align-items:stretch}
   #planBody > *{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
   /* 浮动的「生成方案」按钮：表单页抬高到标签栏之上，方案页隐藏 */
   body:not(.tab-plan) #btnGen{bottom:74px!important}
@@ -118,7 +120,8 @@
   .pager button{width:40px;height:40px;min-height:0;border-radius:50%;border:1px solid #e2e8f0;background:#fff;font-size:17px;box-shadow:0 4px 12px rgba(15,23,42,.08)}
   .pager button:disabled{opacity:.35;box-shadow:none}
   .pager .pill{background:#0f172a;color:#fff;border-radius:999px;font-size:12.5px;padding:7px 13px;letter-spacing:.5px}
-  .jump{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+  .jump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:40;
+    background:#f6f7fb;margin:-4px -6px 8px;padding:calc(8px + env(safe-area-inset-top)) 6px 8px}
   .jump::-webkit-scrollbar{display:none}
   .jump button{white-space:nowrap;font-size:12px;padding:7px 11px;border-radius:999px;border:1px solid #e2e8f0;
     background:#f8fafc;color:#475569;min-height:0}
@@ -1919,7 +1922,7 @@ td.c-act{min-width:190px}
     chips.innerHTML = '';
     els.forEach(function (el, i) {
       var h2 = el.querySelector('h2');
-      var t = h2 ? h2.textContent.replace(/^[\s\u2696\uFE0F\u{1F4CB}\u{1F4C5}\u{1F4CA}\u{1F4DA}\u{1F50E}\u26A0\uFE0F]+/u, '').trim().slice(0, 7) : '';
+      var t = h2 ? h2.textContent.replace(/^[^\u4e00-\u9fa5A-Za-z]+/,'').replace(/^\d+\s*[·.．]\s*/,'').trim().slice(0, 8) : '';
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = t || ('第 ' + (i + 1) + ' 页');
