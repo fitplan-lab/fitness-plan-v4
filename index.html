@@ -109,6 +109,10 @@
   body.tab-plan{padding-bottom:100px}
   #planBody{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:340px;align-items:flex-start}
   #planBody > *{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+  /* 浮动的「生成方案」按钮：表单页抬高到标签栏之上，方案页隐藏 */
+  body:not(.tab-plan) #btnGen{bottom:74px!important}
+  body.tab-plan #btnGen{display:none!important}
+  body:not(.tab-plan) .pager{display:none!important}
   /* 翻页条 */
   .pager{display:flex;position:fixed;left:0;right:0;bottom:66px;z-index:59;align-items:center;justify-content:center;gap:10px;padding:0 10px}
   .pager button{width:40px;height:40px;min-height:0;border-radius:50%;border:1px solid #e2e8f0;background:#fff;font-size:17px;box-shadow:0 4px 12px rgba(15,23,42,.08)}
