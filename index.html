@@ -1303,10 +1303,10 @@ td.c-act{min-width:190px}
         head: ['体系', '平台入口', '本地资料库', '代表视频（BV 号）'],
         rows: [
           ['谭成义', 'space.bilibili.com/521903482 · 抖音 dycwglvsd2ma', '谭成义健身资料库（7 篇 + 速查表 + xlsx）', '四分化 BV1hKr8Y1EHV；三分化 BV1FcdZBNEm3；减脂计划 BV1g2A7zdENX'],
-          ['王宁', 'B 站搜索「王宁宁哥有礼」', '王宁健身资料库（6 篇）', '减脂课介绍与「局部减脂」观点合集，见资料库 04 索引'],
-          ['鹿晨辉', 'B 站「BD鹿晨辉」', '鹿晨辉健身资料库（6 篇）', '死亡哈克深蹲 BV1b54y1m7Sc；背部教学 BV12t411L7nv；被练哭 BV1YE411a7Mk'],
-          ['陈康', 'B 站搜索「陈康 健美」（无官方号）', '陈康健身资料库（6 篇）', '深蹲与硬拉详讲 BV115411G7cm；技巧讲解 BV12v411N71g'],
-          ['李维刚', 'B 站「李维刚的日常」', '李维刚健身资料库（6 篇）', '140kg 卧推 BV127fKB3EyQ；2021 北京奥赛拿卡 BV12u411G7RQ']
+          ['王宁', 'search.bilibili.com/all?keyword=王宁宁哥有礼', '王宁健身资料库（6 篇）', '减脂课介绍与「局部减脂」观点合集，见资料库 04 索引'],
+          ['鹿晨辉', 'search.bilibili.com/all?keyword=BD鹿晨辉', '鹿晨辉健身资料库（6 篇）', '死亡哈克深蹲 BV1b54y1m7Sc；背部教学 BV12t411L7nv；被练哭 BV1YE411a7Mk'],
+          ['陈康', 'search.bilibili.com/all?keyword=陈康健美（无官方号）', '陈康健身资料库（6 篇）', '深蹲与硬拉详讲 BV115411G7cm；技巧讲解 BV12v411N71g'],
+          ['李维刚', 'search.bilibili.com/all?keyword=李维刚的日常', '李维刚健身资料库（6 篇）', '140kg 卧推 BV127fKB3EyQ；2021 北京奥赛拿卡 BV12u411G7RQ']
         ],
         note: '入口为 B 站公开主页/搜索页与代表视频 BV 号，本工具不转载视频；视频标题里的数字（如「70 斤」「60 万」）只是标题表述，不作为事实依据。' },
 
@@ -1407,13 +1407,20 @@ td.c-act{min-width:190px}
   }
 
   /* ---------------- 渲染 ---------------- */
+  /* 把 space.bilibili 主页 / 搜索页 / BV 号在表格里变成可点链接 */
+  function link(s) {
+    return String(s)
+      .replace(/(?:https?:\/\/)?space\.bilibili\.com\/\d+/g, function (m) { var u = m.replace(/^https?:\/\//, ''); return '<a href="https://' + u + '" target="_blank" rel="noopener">' + m + '</a>'; })
+      .replace(/(?:https?:\/\/)?search\.bilibili\.com\/[^\s"'<]+/g, function (m) { var u = m.replace(/^https?:\/\//, ''); return '<a href="https://' + u + '" target="_blank" rel="noopener">' + m + '</a>'; })
+      .replace(/BV[0-9A-Za-z]{10}/g, function (m) { return '<a href="https://www.bilibili.com/video/' + m + '" target="_blank" rel="noopener">' + m + '</a>'; });
+  }
   function table(head, rows, cls) {
     var lac = head.map(function (h) { return ' data-label="' + String(h).replace(/["<>]/g, '') + '"'; });
     return '<div class="tblwrap"><table class="cards' + (cls ? ' ' + cls : '') + '"><thead><tr>' +
       head.map(function (h) { return '<th>' + h + '</th>'; }).join('') +
       '</tr></thead><tbody>' +
       rows.map(function (row) {
-        return '<tr>' + row.map(function (c, i) { return '<td' + (lac[i] || '') + '>' + c + '</td>'; }).join('') + '</tr>';
+        return '<tr>' + row.map(function (c, i) { return '<td' + (lac[i] || '') + '>' + link(c) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div>';
   }
 
