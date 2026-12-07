@@ -76,6 +76,12 @@
   button.primary:hover{background:#1d4ed8}
   button.ghost{font-size:13px;padding:8px 10px}
   .empty{border:2px dashed #cbd5e1;border-radius:14px;padding:40px 20px;text-align:center;color:#64748b;background:#fff}
+  .pick{border:1px solid #fcd34d;background:#fffbeb;border-radius:12px;padding:12px 14px;margin:0 0 12px}
+  .pick h2{font-size:15px;margin:0 0 4px;color:#92400e}
+  .pick p.muted{margin:4px 0 6px;font-size:13px}
+  .pickitem{border-top:1px dashed #fcd34d;padding:10px 0 2px}
+  .pickitem:first-of-type{border-top:0;padding-top:2px}
+  .decided{font-size:13px;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:8px 10px;margin:0 0 12px}
   .err{color:#b91c1c;font-size:13px;margin-top:8px;min-height:18px}
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   .hidden{display:none!important}
@@ -1424,6 +1430,104 @@ td.c-act{min-width:190px}
       }).join('') + '</tbody></table></div>';
   }
 
+  /* ---------- 冲突 → 交给用户拍板 ---------- */
+  var DEC = {};        // 已拍板：冲突 id → 选项下标
+  var lastAll = [];
+
+  function conflictsOf(inp, per, key) {
+    var d = Number(inp.days) || 4;
+    var inj = /肩|腰|膝|肘|腕|髋/.test(inp.note || '');
+    var out = [];
+
+    if (per === 'lu' && inp.exp !== '进阶') out.push({
+      id: 'lu-novice',
+      q: '鹿晨辉体系 × 你现在的新手阶段',
+      why: '这套按职业选手写：每周 60~90 组、主项常年接近力竭。新手照搬最常见的结局是动作变形、肘肩疼，不是长肌肉。',
+      opts: [
+        { t: '先走谭成义四分化（推荐）', set: { person: 'tan', days: '4' } },
+        { t: '留在鹿体系，每组留 3 次余力', set: {}, dec: true, hint: '重量按计划标注的 70% 起，任何刺痛立刻减重' },
+        { t: '我知道风险，原样出', set: {}, dec: true, hint: '按原样输出' }
+      ]
+    });
+
+    if (per === 'wang' && inp.goal === '增肌') out.push({
+      id: 'wang-bulk',
+      q: '王宁体系 × 增肌目标',
+      why: '他的主线是减脂：热量缺口 + 每天有氧。增肌期照搬，热量和恢复两头都不够。',
+      opts: [
+        { t: '目标改成「保持塑形」（推荐）', set: { goal: '保持塑形' } },
+        { t: '换成谭成义四分化做增肌', set: { person: 'tan', days: '4' } },
+        { t: '就要王宁的排法，我自己加餐', set: {}, dec: true, hint: '有氧保留，热量按 TDEE + 150 走' }
+      ]
+    });
+
+    if (per === 'li' && inp.goal === '减脂') out.push({
+      id: 'li-cut',
+      q: '李维刚 5×5 × 减脂',
+      why: '5×5 靠每周给主项加重量推进；减脂期缺口一大，第一次卡重量就会连着崩。',
+      opts: [
+        { t: '换成王宁减脂体系（推荐）', set: { person: 'wang' } },
+        { t: '换成谭成义三分化，缺口 15%', set: { person: 'tan', days: '4' } },
+        { t: '保留 5×5，缺口压到 15%', set: {}, dec: true, hint: '卡重量就改成 3×5，每 4 周减载' }
+      ]
+    });
+
+    if (per === 'chen' && d > 3) out.push({
+      id: 'chen-days',
+      q: '陈康体系只有 3 天 × 你选了 ' + d + ' 天',
+      why: '蹲/推/拉三天是技术课结构；加天数等于加容量，会把「技术优先」变成「疲劳优先」。',
+      opts: [
+        { t: '把天数改成 3 天', set: { days: '3' } },
+        { t: '多出的天数只做低强度有氧', set: {}, dec: true, hint: '第 4/5 天：30 分钟快走或单车，不加主项' },
+        { t: '原样', set: {}, dec: true, hint: '多出的天数按空杆技术复习处理' }
+      ]
+    });
+
+    if (per === 'li' && d === 5) out.push({
+      id: 'li-days',
+      q: '李维刚体系 4 天 × 你选了 5 天',
+      why: '力量举的进度靠恢复；第 5 个训练日会把下周的主项推进打断。',
+      opts: [
+        { t: '改成 4 天', set: { days: '4' } },
+        { t: '第 5 天只做有氧 / 拉伸', set: {}, dec: true, hint: '第 5 天：30 分钟低强度有氧，不碰杠铃' }
+      ]
+    });
+
+    if (key === 'T3') out.push({
+      id: 't3-freq',
+      q: '三分化 3 天 × 每部位只练 1 次',
+      why: '资料库要求每部位每周 1.5~2 次；3 天三分化只给到 1 次，频率不够，进步会慢。',
+      opts: [
+        { t: '天数提到 4 天（推荐）', set: { days: '4' } },
+        { t: '改走新手四分化 3 天压缩版', set: { person: 'tan', days: '3', exp: '新手' } },
+        { t: '就 3 天，我知道慢', set: {}, dec: true, hint: '按 3 天排，主项强度取区间下限' }
+      ]
+    });
+
+    if (inp.injury === '有' && inj) out.push({
+      id: 'inj-main',
+      q: '你标的伤病（' + (inp.note || '').replace(/\s+/g, ' ').slice(0, 18) + '）× 计划里的主项',
+      why: '主项（卧推/深蹲/硬拉）正好压到你说的位置。硬扛会把急性疼拖成慢性。',
+      opts: [
+        { t: '主项换无痛替代，其余照练（推荐）', set: {}, dec: true, hint: '疼痛关节的动作按器械/哑铃版本，重量 60% 起' },
+        { t: '先养 2 周，只练上肢/核心', set: { days: '2' } },
+        { t: '原样，疼就停', set: {}, dec: true, hint: '任何刺痛立即停该动作' }
+      ]
+    });
+
+    return out;
+  }
+
+  window.FPpick = function (id, i) {
+    var c = null;
+    for (var k = 0; k < lastAll.length; k++) { if (lastAll[k].id === id) c = lastAll[k]; }
+    if (!c || !c.opts[i]) return;
+    var o = c.opts[i];
+    Object.keys(o.set || {}).forEach(function (k) { if (F[k]) F[k].value = o.set[k]; });
+    if (o.dec) { DEC[id] = i; } else { delete DEC[id]; }
+    gen();
+  };
+
   function render(p) {
     var n = p.nut, inp = p.inp;
     var bfText = p.bf != null ? p.bf + '%' : '未知（建议量腰围 + 拍照对照）';
@@ -1442,6 +1546,16 @@ td.c-act{min-width:190px}
         '<div class="kpi"><b>' + r(n.fat) + ' g</b><span>脂肪（0.8 g/kg）</span></div>' +
         '<div class="kpi"><b>' + r1(n.bmi) + '</b><span>BMI · ' + bmiTag + '</span></div>' +
       '</div>' +
+      (p.decided && p.decided.length ? '<div class="decided">你已拍板：' + p.decided.map(function (dd) { return '<b>' + esc(dd.q) + '</b> → ' + esc(dd.t) + (dd.hint ? '（' + esc(dd.hint) + '）' : ''); }).join('；') + '</div>' : '') +
+      (p.conf && p.conf.length ? '<div class="pick"><h2>⚖ 先拍板：下面几处互相打架</h2>' +
+        '<p class="muted">同一份身体数据，两套规则给了相反建议。每条点一个按钮，我按你的选择立刻重出。</p>' +
+        p.conf.map(function (c, ci) {
+          return '<div class="pickitem"><b>' + (ci + 1) + '. ' + esc(c.q) + '</b>' +
+            '<p class="muted">' + esc(c.why) + '</p>' +
+            '<div class="btns" style="margin-top:6px">' + c.opts.map(function (o, oi) {
+              return '<button type="button" class="ghost" onclick="FPpick(\'' + c.id + '\',' + oi + ')">' + esc(o.t) + '</button>';
+            }).join('') + '</div></div>';
+        }).join('') + '</div>' : '') +
       (p.warn.length ? p.warn.map(function (w) { return '<div class="warn">⚠️ ' + esc(w) + '</div>'; }).join('') : '') +
       '<div class="note">执行顺序：先把「吃够蛋白 + 每周按表练完」做到 4 周，再谈加重量和精细调热量。前 2 周体重不动是正常的（糖原与水）。</div>' +
       '</div>';
@@ -1703,6 +1817,9 @@ td.c-act{min-width:190px}
     if (!raw.height || !raw.weight || !raw.age) { $('err').textContent = '身高、体重、年龄都要填'; return; }
     var p;
     try { p = FP.build(raw); } catch (e) { $('err').textContent = e.message; return; }
+    lastAll = conflictsOf(p.inp, p.person, p.sysKey);
+    p.decided = lastAll.filter(function (c) { return DEC[c.id] != null; }).map(function (c) { var o = c.opts[DEC[c.id]]; return { q: c.q, t: o.t, hint: o.hint || '' }; });
+    p.conf = lastAll.filter(function (c) { return DEC[c.id] == null; });
     current = p;
     render(p);
     try { localStorage.setItem(KEY_LAST, JSON.stringify(raw)); } catch (e) {}
@@ -1710,6 +1827,7 @@ td.c-act{min-width:190px}
   }
 
   $('btnGen').addEventListener('click', gen);
+  ['person','days','goal','exp','injury'].forEach(function (id) { if ($(id)) $(id).addEventListener('change', function () { DEC = {}; }); });
   $('btnDemo').addEventListener('click', function () {
     writeForm({
       name:'示例', wx:'', height:'175', weight:'77', age:'28', sex:'男',
@@ -1725,6 +1843,7 @@ td.c-act{min-width:190px}
     $('planOut').classList.add('hidden');
     $('empty').classList.remove('hidden');
     current = null;
+    DEC = {};
     ['btnPrint','btnCopy','btnHtml','btnSave'].forEach(function (id) { $(id).disabled = true; });
   });
 
