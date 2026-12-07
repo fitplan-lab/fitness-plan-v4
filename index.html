@@ -84,6 +84,61 @@
   .decided{font-size:13px;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:8px 10px;margin:0 0 12px}
   .err{color:#b91c1c;font-size:13px;margin-top:8px;min-height:18px}
   .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+/* ===== 手机壳：底部标签 + 结果翻页 ===== */
+.mnav,.pager,.jump{display:none}
+@media (max-width:899px){
+  body{padding:10px 10px 84px}
+  .wrap{padding:0}
+  .top h1{font-size:19px;line-height:1.3}
+  .top .sub{font-size:12.5px}
+  .app{display:block!important}
+  form.card{position:static;margin-bottom:12px}
+  input[type=text],input[type=number],select,textarea{font-size:16px;padding:12px 12px;min-height:46px}
+  button{min-height:46px}
+  .btns button.primary{min-height:50px;font-size:16px}
+  body:not(.tab-plan) #resultBox{display:none}
+  body.tab-plan form.card{display:none}
+  /* 结果：横向吸附翻页 */
+  #planBody{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+    scroll-behavior:smooth;-webkit-overflow-scrolling:touch;padding:0 0 8px;scrollbar-width:none}
+  #planBody::-webkit-scrollbar{display:none}
+  #planBody > *{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;margin:0!important}
+  #planBody > .card{padding:14px 14px 16px}
+  /* 每页高度锁定一屏，页内上下滑、页间左右滑 */
+  body.tab-plan .top{display:none}
+  body.tab-plan{padding-bottom:100px}
+  #planBody{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:340px;align-items:flex-start}
+  #planBody > *{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+  /* 翻页条 */
+  .pager{display:flex;position:fixed;left:0;right:0;bottom:66px;z-index:59;align-items:center;justify-content:center;gap:10px;padding:0 10px}
+  .pager button{width:40px;height:40px;min-height:0;border-radius:50%;border:1px solid #e2e8f0;background:#fff;font-size:17px;box-shadow:0 4px 12px rgba(15,23,42,.08)}
+  .pager button:disabled{opacity:.35;box-shadow:none}
+  .pager .pill{background:#0f172a;color:#fff;border-radius:999px;font-size:12.5px;padding:7px 13px;letter-spacing:.5px}
+  .jump{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+  .jump::-webkit-scrollbar{display:none}
+  .jump button{white-space:nowrap;font-size:12px;padding:7px 11px;border-radius:999px;border:1px solid #e2e8f0;
+    background:#f8fafc;color:#475569;min-height:0}
+  .jump button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  /* 底部标签栏 */
+  .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:61;background:rgba(255,255,255,.97);
+    border-top:1px solid #e5e7eb;box-shadow:0 -6px 20px rgba(15,23,42,.07);
+    padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+  .mnav button{flex:1;border:0;background:none;color:#64748b;font-size:12px;min-height:0;padding:6px 4px;border-radius:12px}
+  .mnav button .ico{display:block;font-size:19px;line-height:1.15;margin-bottom:2px}
+  .mnav button.on{color:#1d4ed8;background:#eff6ff;font-weight:700}
+}
+/* 横屏手机：左表单右结果，各自滚动 */
+@media (orientation:landscape) and (max-height:560px){
+  body{padding:8px}
+  .top{display:none}
+  .app{display:grid!important;grid-template-columns:minmax(250px,36%) 1fr;gap:10px;align-items:start}
+  form.card{max-height:calc(100vh - 16px);overflow:auto}
+  #resultBox{max-height:calc(100vh - 16px);overflow:auto}
+  #planBody{display:block!important;overflow:visible!important}
+  #planBody > *{margin-bottom:12px!important}
+  .mnav,.pager{display:none!important}
+  .jump{display:flex!important;position:sticky;top:0;background:#f6f7fb;z-index:5;padding:0 0 6px}
+}
   .hidden{display:none!important}
   .rec{font-size:13px}
   @media print{
@@ -355,9 +410,20 @@ td.c-act{min-width:190px}
         <p style="margin:0 0 6px"><b>左边填完，点「生成方案」</b></p>
         <p class="muted" style="margin:0">会输出：体系说明、热量与三大营养素（谭氏 TDEE 公式）、一周日程、每个动作的组数次数与要点、每周组数检查、热身模板、递进计划、监测与红线。</p>
       </div>
+            <div class="jump no-print" id="pgChips"></div>
       <div id="planOut" class="hidden"></div>
+      <div class="pager no-print hidden" id="pager">
+        <button type="button" id="pgPrev" aria-label="上一页">‹</button>
+        <span class="pill" id="pgNow">1 / 1</span>
+        <button type="button" id="pgNext" aria-label="下一页">›</button>
+      </div>
     </div>
   </div>
+
+    <nav class="mnav no-print" id="mnav">
+    <button type="button" data-tab="form" class="on"><span class="ico">✏️</span>填写</button>
+    <button type="button" data-tab="plan"><span class="ico">📋</span>方案</button>
+  </nav>
 
   <div class="disc">本工具为通用运动营养建议，不替代医疗诊断。有明确伤病、心血管或代谢疾病，请先就医。<br>动作图与步骤数据：《Open Exercises Dataset》 CC BY 4.0 — github.com/laurentwu/open-exercises-dataset</div>
 </div>
@@ -1753,6 +1819,7 @@ td.c-act{min-width:190px}
     $('planOut').innerHTML = '<div class="wrap" id="planBody">' + h + '</div>';
     $('planOut').classList.remove('hidden');
     $('empty').classList.add('hidden');
+    buildPager();
     ['btnPrint','btnCopy','btnHtml','btnSave'].forEach(function (id) { $(id).disabled = false; });
   }
 
@@ -1812,6 +1879,84 @@ td.c-act{min-width:190px}
   }
 
   /* ---------------- 按钮 ---------------- */
+  /* ---------------- 手机：标签 + 结果横滑翻页（无依赖） ---------------- */
+  function isMobile() { return window.matchMedia('(max-width:899px)').matches; }
+
+  function planPages() {
+    var b = $('planBody');
+    if (!b) return [];
+    return Array.prototype.filter.call(b.children, function (el) { return el.nodeType === 1; });
+  }
+
+  function goPage(i) {
+    var b = $('planBody'), els = planPages();
+    if (!b || !els.length) return;
+    i = Math.max(0, Math.min(els.length - 1, i));
+    b.scrollTo({ left: i * b.clientWidth, behavior: 'smooth' });
+  }
+
+  function syncPager() {
+    var b = $('planBody'), els = planPages();
+    if (!b || !els.length || !$('pgNow')) return;
+    var i = Math.round(b.scrollLeft / Math.max(1, b.clientWidth));
+    i = Math.max(0, Math.min(els.length - 1, i));
+    $('pgNow').textContent = (i + 1) + ' / ' + els.length;
+    $('pgPrev').disabled = i === 0;
+    $('pgNext').disabled = i === els.length - 1;
+    var chips = $('pgChips');
+    if (chips) {
+      Array.prototype.forEach.call(chips.children, function (c, k) { c.classList.toggle('on', k === i); });
+    }
+  }
+
+  function buildPager() {
+    var els = planPages(), chips = $('pgChips');
+    if (!chips || !$('pager')) return;
+    chips.innerHTML = '';
+    els.forEach(function (el, i) {
+      var h2 = el.querySelector('h2');
+      var t = h2 ? h2.textContent.replace(/^[\s\u2696\uFE0F\u{1F4CB}\u{1F4C5}\u{1F4CA}\u{1F4DA}\u{1F50E}\u26A0\uFE0F]+/u, '').trim().slice(0, 7) : '';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = t || ('第 ' + (i + 1) + ' 页');
+      btn.addEventListener('click', function () { goPage(i); });
+      chips.appendChild(btn);
+    });
+    $('pager').classList.toggle('hidden', !els.length);
+    syncPager();
+  }
+
+  function setTab(t) {
+    document.body.classList.toggle('tab-plan', t === 'plan');
+    Array.prototype.forEach.call(document.querySelectorAll('#mnav button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === t);
+    });
+    if (t === 'plan') { syncPager(); }
+  }
+
+  function wireMobile() {
+    if (!$('planBody') || !$('pager')) return;
+    $('pgPrev').addEventListener('click', function () {
+      var b = $('planBody');
+      goPage(Math.round(b.scrollLeft / Math.max(1, b.clientWidth)) - 1);
+    });
+    $('pgNext').addEventListener('click', function () {
+      var b = $('planBody');
+      goPage(Math.round(b.scrollLeft / Math.max(1, b.clientWidth)) + 1);
+    });
+    $('planBody').addEventListener('scroll', function () {
+      window.clearTimeout(wireMobile._t);
+      wireMobile._t = window.setTimeout(syncPager, 90);
+    }, { passive: true });
+    window.addEventListener('resize', function () { syncPager(); });
+    Array.prototype.forEach.call(document.querySelectorAll('#mnav button'), function (b) {
+      b.addEventListener('click', function () {
+        setTab(b.getAttribute('data-tab'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
   function gen() {
     var raw = readForm();
     $('err').textContent = '';
@@ -1823,6 +1968,7 @@ td.c-act{min-width:190px}
     p.conf = lastAll.filter(function (c) { return DEC[c.id] == null; });
     current = p;
     render(p);
+    if (isMobile()) { setTab('plan'); }
     try { localStorage.setItem(KEY_LAST, JSON.stringify(raw)); } catch (e) {}
     $('planOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -1838,6 +1984,7 @@ td.c-act{min-width:190px}
     });
     gen();
   });
+  wireMobile();
   $('btnReset').addEventListener('click', function () {
     document.getElementById('form').reset();
     $('err').textContent = '';
