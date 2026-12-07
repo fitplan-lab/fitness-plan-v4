@@ -1415,6 +1415,7 @@ td.c-act{min-width:190px}
   /* ---------------- 渲染 ---------------- */
   /* 把 space.bilibili 主页 / 搜索页 / BV 号在表格里变成可点链接 */
   function link(s) {
+    if (String(s).indexOf('data:image') >= 0) { return String(s); }
     return String(s)
       .replace(/(?:https?:\/\/)?space\.bilibili\.com\/\d+/g, function (m) { var u = m.replace(/^https?:\/\//, ''); return '<a href="https://' + u + '" target="_blank" rel="noopener">' + m + '</a>'; })
       .replace(/(?:https?:\/\/)?search\.bilibili\.com\/[^\s"'<]+/g, function (m) { var u = m.replace(/^https?:\/\//, ''); return '<a href="https://' + u + '" target="_blank" rel="noopener">' + m + '</a>'; })
